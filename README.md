@@ -155,12 +155,57 @@ cargo clippy
 cargo build --release
 ```
 
+## Performance
+
+Benchmarks run via `cargo bench` (using [divan](https://github.com/nvzqz/divan)):
+
+| Benchmark | Time |
+|-----------|------|
+| Cell create | ~41 ns |
+| Single get (cached) | ~47 ns |
+| Set + get (1 dep) | ~225 ns |
+| Watch (set + get with callback) | ~145 ns |
+| Chain propagation (50 cells) | ~7.9 µs |
+| Fan-out (50 leaves) | ~8.5 µs |
+| Diamond dependency | ~683 ns |
+
+Key optimizations:
+- **Zero-clone dependency registration**: `get()` moves the dependency list into the cell instead of cloning it, eliminating N `Rc` increments per evaluation
+- **Single type-erasure**: `to_ecell()` is computed once per `get()` call and reused
+
 ## Comparison with Other Implementations
 
 - [OCaml](https://github.com/FranklinChen/spreadsheet-ocaml) (reference implementation)
 - [Scala](https://github.com/FranklinChen/spreadsheet-scala)
 - [Haskell](https://github.com/FranklinChen/spreadsheet-haskell)
 - [Ruby](https://github.com/FranklinChen/spreadsheet-ruby)
+
+## Possible Future Directions
+
+### API Extensions
+
+- `zip_cells` — combine a slice of cells into an `Exp<Vec<T>>` (complement to `fold_cells`)
+- `filter_cells` — like `fold_cells` but selectively include values
+- `switch` — reactive conditional that takes a `Cell<bool>` and two expressions
+- `getN!`/`mapN!` macro to generalize tuple helpers beyond 4
+- `Cell::set` method for ergonomic `cell.set(exp)` instead of `set(cell, exp)`
+
+### Performance
+
+- Topological-order re-evaluation instead of lazy pull (avoids redundant evaluations in deep diamonds)
+- `SmallVec` for `reads`/`observers` to reduce heap allocations for common small dependency counts
+
+### Testing and Quality
+
+- Miri run to check for undefined behavior
+- More property tests covering `fold_cells`, `map_cells!`, `batch` + `fold_cells` interaction
+- Stress tests with large cell graphs (hundreds/thousands of cells)
+
+### Packaging
+
+- Publish to crates.io
+- Add `#![doc = include_str!("../README.md")]` for docs.rs
+- CI badge in README
 
 ## References
 

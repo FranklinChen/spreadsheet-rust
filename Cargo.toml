@@ -2,5 +2,20 @@
 name = "spreadsheet"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85"
+description = "Reactive spreadsheet using a monadic dataflow model"
+license = "BSD-3-Clause"
+repository = "https://github.com/FranklinChen/spreadsheet-rust"
+homepage = "https://semantic-domain.blogspot.com/2015/07/how-to-implement-spreadsheet.html"
+keywords = ["spreadsheet", "reactive", "dataflow", "monad"]
+categories = ["data-structures"]
 
 [dependencies]
+
+[dev-dependencies]
+divan = "0.1"
+proptest = "1"
+
+[[bench]]
+name = "spreadsheet"
+harness = false

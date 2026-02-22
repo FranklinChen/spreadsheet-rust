@@ -19,6 +19,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - run: |
+          cargo fmt -- --check
+          cargo clippy -- -D warnings
           cargo check
           cargo doc --no-deps
           cargo test
